@@ -1,0 +1,3 @@
+[data-apply-autofill-status='success'] { outline: 2px solid #16803c !important; outline-offset: 2px; }
+[data-apply-autofill-status='failed'] { outline: 2px solid #c3262d !important; outline-offset: 2px; }
+[data-apply-autofill-status='pending'] { outline: 2px solid #b26b00 !important; outline-offset: 2px; }

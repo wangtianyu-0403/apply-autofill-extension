@@ -1,0 +1,44 @@
+# Apply Autofill / 网申填表助手
+
+一个本地优先的 Microsoft Edge / Chrome 网申填表扩展。用户主动点击扩展后，它扫描当前页面、给出可解释的匹配预览，并只填写用户确认的字段。
+
+## 安全边界
+
+- 资料只保存在 `chrome.storage.local`，运行时不请求外部服务器。
+- 权限仅为 `storage`、`activeTab`、`scripting`，不申请持久化 host 权限。
+- 不自动提交，不处理密码、验证码、支付、文件上传。
+- 不自动勾选隐私协议、真实性声明、背景调查、岗位调剂或人才库授权。
+- 敏感字段默认不允许填充，内容脚本不能直接读取档案存储。
+
+## 本地开发
+
+要求 Node.js 22+ 和 Corepack。
+
+```powershell
+corepack pnpm install
+corepack pnpm dev:edge
+```
+
+质量检查：
+
+```powershell
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm build
+corepack pnpm build:edge
+```
+
+Chrome 产物位于 `.output/chrome-mv3`，Edge 产物位于 `.output/edge-mv3`。打开 `edge://extensions`，启用开发者模式后选择“加载解压缩的扩展”。
+
+## 当前范围
+
+MVP 核心链路已实现：版本化资料、严格 JSON 导入、标准 DOM 与开放 Shadow DOM 扫描、确定性匹配、预览选择、原生输入/Select/Radio/Checkbox/Textarea/contenteditable 填充、高亮和单次撤销。
+
+暂未实现自定义组件适配器、自动新增经历、跨源 iframe、资料加密和开放题答案库 UI。项目坚持“准确率优先于召回率”。
+
+## 贡献
+
+提交前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+
+MIT License
