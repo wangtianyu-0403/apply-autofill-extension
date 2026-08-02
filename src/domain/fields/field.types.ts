@@ -10,6 +10,9 @@ export type ControlKind =
   | 'ant-combobox'
   | 'ant-cascader'
   | 'phoenix-select'
+  | 'ant-day-picker'
+  | 'phoenix-month-picker'
+  | 'phoenix-current-checkbox'
   | 'custom-combobox';
 
 export type FieldScanStatus = 'candidate' | 'unsupported-control';
@@ -34,6 +37,10 @@ export interface FieldDescriptor {
   status?: FieldScanStatus;
   labelSource?: LabelSource;
   unsupportedReason?: string;
+  groupId?: string;
+  recordKind?: 'work' | 'project';
+  fieldRole?: string;
+  requiredDatePrecision?: 'month' | 'day';
 }
 
 export type RiskLevel = 'normal' | 'sensitive' | 'blocked';

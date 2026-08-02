@@ -33,11 +33,13 @@ Chrome 产物位于 `.output/chrome-mv3`，Edge 产物位于 `.output/edge-mv3`�
 
 ## 当前范围
 
-Beta 核心链路已实现并经过打包扩展 E2E：版本化资料、严格 JSON 导入、标准 Light DOM 扫描、确定性匹配、预览选择、原生文本输入、Select、Checkbox、Textarea、contenteditable 填充、高亮和单次撤销。
+Beta 核心链路已实现并经过打包扩展 E2E：版本化资料、月/日两种日期精度、工作与项目经历编辑、严格 JSON 导入、标准 Light DOM 扫描、确定性匹配、预览选择、原生文本输入、Select、Checkbox、Textarea、contenteditable 填充、高亮和单次撤销。
 
 当前不支持 Radio Group、Shadow DOM、自定义组件、自动新增经历、跨源 iframe、资料加密和开放题答案库 UI。文件、密码、验证码、支付字段和协议复选框始终跳过。项目坚持“准确率优先于召回率”。
 
 Ant Design Cascader、Ant 自定义 Combobox 与 Phoenix Select 可以被识别并在 Popup 中显示明确的不支持原因，但在获得打开状态和选项结构 Fixture 前不会尝试填写。
+
+基于已脱敏采样并通过 Popup E2E 的经历结构包括：Ant 日级 DatePicker 与工作履历、Phoenix 月级 DatePicker 与项目经历，以及 Phoenix “至今”联动。企业类型 1 的项目经历、企业类型 2 的工作经历和其他未采样日期组件尚未确认。详见 [日期精度](docs/date-precision.md)、[经历分组](docs/experience-grouping.md)和[支持的表单 Profile](docs/supported-form-profiles.md)。
 
 ## 贡献
 

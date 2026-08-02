@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add validated month/day date precision with version 1 profile migration and future-version rollback protection.
+- Add sampled Ant day DatePicker/work-history and Phoenix month DatePicker/project-history adapters.
+- Add explicit Popup record mapping, Phoenix current-date handling and per-field risk confirmation.
+- Verify through packaged Popup E2E that submit, save and add buttons are never clicked.
 - Resolve Ant Design and Phoenix labels from stable form-item containers.
 - Classify custom combobox ancestors and report unsupported controls without writing to search inputs.
 - Add minimized real-world fixtures and packaged Popup coverage for Ant/Phoenix fields.

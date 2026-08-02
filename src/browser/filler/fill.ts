@@ -44,16 +44,23 @@ function fillOne(element: HTMLElement, value: FieldMatch['value']): boolean {
   return false;
 }
 
+export function startFillTransaction(): void { lastFill = []; }
+
+export function fillElementValue(elementId: string, value: FieldMatch['value']): boolean {
+  const element = findElement(elementId);
+  if (!element) return false;
+  lastFill.push(saveState(element, elementId));
+  const success = fillOne(element, value);
+  element.dataset.applyAutofillStatus = success ? 'success' : 'failed';
+  return success;
+}
+
 export function fillMatches(matches: FieldMatch[]): FillSummary {
-  lastFill = [];
+  startFillTransaction();
   const summary = { succeeded: 0, failed: 0, skipped: 0 };
   for (const match of matches) {
     if (match.riskLevel !== 'normal') { summary.skipped++; continue; }
-    const element = findElement(match.elementId);
-    if (!element) { summary.failed++; continue; }
-    lastFill.push(saveState(element, match.elementId));
-    const success = fillOne(element, match.value);
-    element.dataset.applyAutofillStatus = success ? 'success' : 'failed';
+    const success = fillElementValue(match.elementId, match.value);
     if (success) summary.succeeded++;
     else summary.failed++;
   }

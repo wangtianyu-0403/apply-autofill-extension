@@ -16,7 +16,7 @@ export default defineBackground(() => {
     return getProfile().then((profile) => {
       const fields = message.fields as FieldDescriptor[];
       const matches = matchFields(fields, flattenProfile(profile));
-      return { requestId: message.requestId, matches, diagnostics: buildFieldDiagnostics(fields, matches) };
+      return { requestId: message.requestId, matches, diagnostics: buildFieldDiagnostics(fields, matches), recordOptions: { work: profile.experiences, project: profile.projects } };
     });
   });
 });
