@@ -33,9 +33,9 @@ Chrome 产物位于 `.output/chrome-mv3`，Edge 产物位于 `.output/edge-mv3`�
 
 ## 当前范围
 
-MVP 核心链路已实现：版本化资料、严格 JSON 导入、标准 DOM 与开放 Shadow DOM 扫描、确定性匹配、预览选择、原生输入/Select/Radio/Checkbox/Textarea/contenteditable 填充、高亮和单次撤销。
+Beta 核心链路已实现并经过打包扩展 E2E：版本化资料、严格 JSON 导入、标准 Light DOM 扫描、确定性匹配、预览选择、原生文本输入、Select、Checkbox、Textarea、contenteditable 填充、高亮和单次撤销。
 
-暂未实现自定义组件适配器、自动新增经历、跨源 iframe、资料加密和开放题答案库 UI。项目坚持“准确率优先于召回率”。
+当前不支持 Radio Group、Shadow DOM、自定义组件、自动新增经历、跨源 iframe、资料加密和开放题答案库 UI。文件、密码、验证码、支付字段和协议复选框始终跳过。项目坚持“准确率优先于召回率”。
 
 ## 贡献
 

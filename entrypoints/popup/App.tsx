@@ -1,4 +1,4 @@
-import { RotateCcw, ScanSearch, Settings2, WandSparkles } from 'lucide-react';
+import { RefreshCw, RotateCcw, ScanSearch, Settings2, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
 import type { FieldDescriptor, FieldMatch } from '../../src/domain/fields/field.types';
 
@@ -6,7 +6,10 @@ type Status = 'idle' | 'scanning' | 'preview' | 'done' | 'error';
 const requestId = () => crypto.randomUUID();
 
 async function activeTab(): Promise<Browser.tabs.Tab & { id: number }> {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  let tabs = await browser.tabs.query({ currentWindow: true });
+  if (!tabs.some((item) => item.url?.startsWith('http'))) tabs = await browser.tabs.query({});
+  const tab = tabs.find((item) => item.active && item.url?.startsWith('http'))
+    ?? tabs.filter((item) => item.url?.startsWith('http')).sort((left, right) => (right.lastAccessed ?? 0) - (left.lastAccessed ?? 0))[0];
   if (!tab?.id || !tab.url?.startsWith('http')) throw new Error('当前页面不支持扩展填充');
   return tab as Browser.tabs.Tab & { id: number };
 }
@@ -66,7 +69,7 @@ export function App() {
         <input type="checkbox" disabled={match.riskLevel !== 'normal'} checked={selected.has(match.elementId)} onChange={(event) => setSelected((before) => { const next = new Set(before); if (event.target.checked) next.add(match.elementId); else next.delete(match.elementId); return next; })} />
         <span><strong>{match.profileField}</strong><small>{match.riskLevel === 'sensitive' ? '敏感字段，默认不填写' : `${Math.round(match.confidence * 100)}% · ${match.reasons[0] ?? '规则匹配'}`}</small></span>
       </label>)}</div>
-      <div className="actions"><button className="primary" disabled={!selected.size} onClick={() => void fill()}><WandSparkles />填充已选择字段</button><button onClick={() => void undo()}><RotateCcw />撤销</button></div>
+      <div className="actions"><button className="primary" disabled={!selected.size} onClick={() => void fill()}><WandSparkles />填充已选择字段</button><button title="重新扫描" onClick={() => void scan()}><RefreshCw /></button><button onClick={() => void undo()}><RotateCcw />撤销</button></div>
     </>}
     {message && <p className={status === 'error' ? 'error' : 'notice'}>{message}</p>}
     {status === 'error' && <button onClick={() => void scan()}>重新扫描</button>}
