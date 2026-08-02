@@ -1,7 +1,9 @@
 # Changelog
 
-## 0.1.0 - Unreleased
+## 0.1.0-beta.1 - 2026-08-02
 
-- Initial local-only profile, scanner, deterministic matcher and safe filler.
-- Popup preview, options management, highlighting and last-fill undo.
-- Chrome and Edge Manifest V3 builds.
+- Recalibrated converging evidence so unambiguous name, mobile and email fields are selected by default without lowering the global threshold.
+- Added English full name and desired-role matching with negative-context protection.
+- Added a full packaged-extension Popup E2E covering scan, match, default selection, fill, consent protection, no submission, undo and repeat scan.
+- Explicitly excluded Radio and Shadow DOM from the Beta support surface until they can work end to end.
+- Added extension icons, store copy, manual test checklist and CI-gated Playwright tests.

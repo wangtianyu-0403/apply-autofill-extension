@@ -24,7 +24,7 @@ function saveState(element: HTMLElement, id: string): PreviousFieldState {
 }
 
 function fillOne(element: HTMLElement, value: FieldMatch['value']): boolean {
-  if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) {
+  if (element instanceof HTMLInputElement && element.type === 'checkbox') {
     if (typeof value !== 'boolean') return false;
     element.checked = value; element.dispatchEvent(event('input')); element.dispatchEvent(event('change')); return element.checked === value;
   }

@@ -17,14 +17,22 @@ function scoreDefinition(field: FieldDescriptor, definition: FieldDefinition): {
   const aliases = normalizeList(definition.aliases);
   const reasons: string[] = [];
   let score = 0;
+  let exactLabel = false;
+  let identityMatch = false;
+  let sectionMatch = false;
+  let typeMatch = false;
 
-  if (aliases.includes(label) && label) { score += 40; reasons.push(`Label“${field.labelText}”精确命中`); }
+  if (aliases.includes(label) && label) { score += 40; exactLabel = true; reasons.push(`Label“${field.labelText}”精确命中`); }
   else if (includesAlias(label, definition.aliases)) { score += 30; reasons.push(`Label“${field.labelText}”命中别名`); }
   if (includesAlias(aria, definition.aliases)) { score += 25; reasons.push('aria-label 命中别名'); }
-  if (includesAlias(identity, definition.aliases)) { score += 20; reasons.push('name/id 命中别名'); }
+  if (includesAlias(identity, definition.aliases)) { score += 20; identityMatch = true; reasons.push('name/id 命中别名'); }
   if (includesAlias(placeholder, definition.aliases)) { score += 15; reasons.push('placeholder 命中别名'); }
-  if (definition.sections && includesAlias(section, definition.sections)) { score += 15; reasons.push(`区域“${field.sectionTitle}”匹配`); }
-  if (definition.allowedTypes.includes(field.inputType ?? field.tagName)) { score += 10; reasons.push(`输入类型 ${field.inputType ?? field.tagName} 兼容`); }
+  if (definition.sections && includesAlias(section, definition.sections)) { score += 15; sectionMatch = true; reasons.push(`区域“${field.sectionTitle}”匹配`); }
+  if (definition.allowedTypes.includes(field.inputType ?? field.tagName)) { score += 10; typeMatch = true; reasons.push(`输入类型 ${field.inputType ?? field.tagName} 兼容`); }
+  if (exactLabel && identityMatch && sectionMatch && typeMatch) {
+    score += 5;
+    reasons.push('Label、标识、区域和类型证据一致');
+  }
   if (definition.negativeAliases && includesAlias(context, definition.negativeAliases)) { score -= 40; reasons.push('命中负向关键词'); }
   if (field.inputType && !definition.allowedTypes.includes(field.inputType) && field.tagName !== 'textarea') { score -= 50; reasons.push('输入类型冲突'); }
   return { score, reasons };
