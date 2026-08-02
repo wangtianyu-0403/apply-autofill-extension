@@ -11,4 +11,6 @@ The profile stores dates as `{ value, precision }`, where precision is `month` (
 
 Version 1 string dates migrate according to their validated format. Profiles with a schema version newer than this extension are rejected rather than silently downgraded.
 
-The tested component adapters are `AntDayDatePickerAdapter` and `PhoenixMonthDatePickerAdapter`. They navigate component controls, select one exact option, and verify the visible source value. They never write a readonly picker input to simulate success.
+The packaged-extension Chromium Harness covers `AntDayDatePickerAdapter` and `PhoenixMonthDatePickerAdapter`. Both adapters re-resolve their semantic locator before interaction, dispatch the full pointer/mouse activation sequence, associate a newly visible or reused Portal, select one exact option, re-resolve the source control, and verify its displayed value. They never write a readonly picker input to simulate success.
+
+`DateFillTrace` records group/control resolution, open dispatch, panel wait and association, navigation, option selection, and value verification. Full day values are masked as `YYYY-MM-**` in exported diagnostics. Live Edge recruitment-page verification is still pending and is not implied by the Harness result.

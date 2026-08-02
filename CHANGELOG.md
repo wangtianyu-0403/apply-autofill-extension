@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Resolve Phoenix project sections when the title is outside sibling `.ux-standard-form` records.
+- Return content-script-owned `PageScanResult` groups and detected profiles instead of rebuilding adapters in the Popup.
+- Add semantic runtime locators that survive record DOM replacement and stop on ambiguous re-resolution.
+- Add full user activation, hidden Portal reuse/association, per-stage date traces, sanitized diagnostic export and granular fill results.
+- Replace idealized date E2E pages with pointerdown-only, reused-Portal, multi-panel and rerendering Harness behavior.
 - Add validated month/day date precision with version 1 profile migration and future-version rollback protection.
 - Add sampled Ant day DatePicker/work-history and Phoenix month DatePicker/project-history adapters.
 - Add explicit Popup record mapping, Phoenix current-date handling and per-field risk confirmation.

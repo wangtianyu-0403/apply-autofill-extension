@@ -39,7 +39,9 @@ Beta 核心链路已实现并经过打包扩展 E2E：版本化资料、月/日�
 
 Ant Design Cascader、Ant 自定义 Combobox 与 Phoenix Select 可以被识别并在 Popup 中显示明确的不支持原因，但在获得打开状态和选项结构 Fixture 前不会尝试填写。
 
-基于已脱敏采样并通过 Popup E2E 的经历结构包括：Ant 日级 DatePicker 与工作履历、Phoenix 月级 DatePicker 与项目经历，以及 Phoenix “至今”联动。企业类型 1 的项目经历、企业类型 2 的工作经历和其他未采样日期组件尚未确认。详见 [日期精度](docs/date-precision.md)、[经历分组](docs/experience-grouping.md)和[支持的表单 Profile](docs/supported-form-profiles.md)。
+基于已脱敏采样并通过打包扩展 Chromium Harness E2E 的经历结构包括：Ant 日级 DatePicker 与工作履历、Phoenix 月级 DatePicker 与项目经历，以及 Phoenix “至今”联动。测试覆盖 pointerdown 激活、隐藏 Portal 复用、多个面板共存、记录 DOM 整体替换后的语义重定位和双组隔离。
+
+这些自动化结果不等同于真实招聘站点的 Edge 人工验证。当前分支尚未在已登录的真实 Edge 网申页面确认日期面板打开和最终值变化，因此不把真实站点日期兼容性声明为完成。企业类型 1 的项目经历、企业类型 2 的工作经历和其他未采样日期组件也尚未确认。详见 [日期精度](docs/date-precision.md)、[经历分组](docs/experience-grouping.md)和[支持的表单 Profile](docs/supported-form-profiles.md)。
 
 ## 贡献
 

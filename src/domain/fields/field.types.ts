@@ -41,6 +41,7 @@ export interface FieldDescriptor {
   recordKind?: 'work' | 'project';
   fieldRole?: string;
   requiredDatePrecision?: 'month' | 'day';
+  locator?: ElementLocator;
 }
 
 export type RiskLevel = 'normal' | 'sensitive' | 'blocked';
@@ -74,3 +75,4 @@ export interface FieldDefinition {
   sensitivity: RiskLevel;
   transform?: string;
 }
+import type { ElementLocator } from '../../browser/locator/runtime-locator';

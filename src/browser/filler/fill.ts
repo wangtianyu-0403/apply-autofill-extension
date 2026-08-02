@@ -1,7 +1,9 @@
 import { normalizeText } from '../../domain/fields/field-normalizer';
 import type { FieldMatch } from '../../domain/fields/field.types';
+import type { ElementLocator } from '../locator/runtime-locator';
+import { resolveField } from '../locator/runtime-locator';
 
-export interface PreviousFieldState { elementId: string; value: string; checked?: boolean; selectedValues?: string[] }
+export interface PreviousFieldState { elementId: string; value: string; checked?: boolean; selectedValues?: string[]; locator?: ElementLocator }
 export interface FillSummary { succeeded: number; failed: number; skipped: number }
 
 let lastFill: PreviousFieldState[] = [];
@@ -21,11 +23,12 @@ function nativeSet(element: HTMLInputElement | HTMLTextAreaElement, value: strin
   element.dispatchEvent(event('input')); element.dispatchEvent(event('change'));
 }
 
-function saveState(element: HTMLElement, id: string): PreviousFieldState {
-  if (element instanceof HTMLInputElement) return { elementId: id, value: element.value, checked: element.checked };
-  if (element instanceof HTMLSelectElement) return { elementId: id, value: element.value, selectedValues: Array.from(element.selectedOptions, (o) => o.value) };
-  if (element instanceof HTMLTextAreaElement) return { elementId: id, value: element.value };
-  return { elementId: id, value: element.textContent ?? '' };
+function saveState(element: HTMLElement, id: string, locator?: ElementLocator): PreviousFieldState {
+  const located = locator ? { locator } : {};
+  if (element instanceof HTMLInputElement) return { elementId: id, value: element.value, checked: element.checked, ...located };
+  if (element instanceof HTMLSelectElement) return { elementId: id, value: element.value, selectedValues: Array.from(element.selectedOptions, (o) => o.value), ...located };
+  if (element instanceof HTMLTextAreaElement) return { elementId: id, value: element.value, ...located };
+  return { elementId: id, value: element.textContent ?? '', ...located };
 }
 
 function fillOne(element: HTMLElement, value: FieldMatch['value']): boolean {
@@ -55,6 +58,13 @@ export function fillElementValue(elementId: string, value: FieldMatch['value']):
   return success;
 }
 
+export function fillResolvedElement(element: HTMLElement, elementId: string, value: FieldMatch['value'], locator?: ElementLocator): boolean {
+  lastFill.push(saveState(element, elementId, locator));
+  const success = fillOne(element, value);
+  if (element.isConnected) element.dataset.applyAutofillStatus = success ? 'success' : 'failed';
+  return success;
+}
+
 export function fillMatches(matches: FieldMatch[]): FillSummary {
   startFillTransaction();
   const summary = { succeeded: 0, failed: 0, skipped: 0 };
@@ -70,7 +80,7 @@ export function fillMatches(matches: FieldMatch[]): FillSummary {
 export function undoLastFill(): number {
   let restored = 0;
   for (const state of lastFill) {
-    const element = findElement(state.elementId);
+    const element = (state.locator ? resolveField(state.locator) : undefined) ?? findElement(state.elementId);
     if (!element) continue;
     if (element instanceof HTMLInputElement && state.checked !== undefined) element.checked = state.checked;
     if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) nativeSet(element, state.value);
