@@ -1,6 +1,7 @@
 import { matchFields } from '../src/domain/matching/matcher';
 import type { FieldDescriptor } from '../src/domain/fields/field.types';
 import { flattenProfile } from '../src/domain/profile/profile-values';
+import { buildFieldDiagnostics } from '../src/domain/matching/field-diagnostics';
 import { extensionMessageSchema } from '../src/messaging/message.schema';
 import { getProfile } from '../src/storage/profile.repository';
 
@@ -12,6 +13,10 @@ export default defineBackground(() => {
     const parsed = extensionMessageSchema.safeParse(raw);
     if (!parsed.success || sender.id !== browser.runtime.id || parsed.data.type !== 'MATCH_FIELDS') return undefined;
     const message = parsed.data;
-    return getProfile().then((profile) => ({ requestId: message.requestId, matches: matchFields(message.fields as FieldDescriptor[], flattenProfile(profile)) }));
+    return getProfile().then((profile) => {
+      const fields = message.fields as FieldDescriptor[];
+      const matches = matchFields(fields, flattenProfile(profile));
+      return { requestId: message.requestId, matches, diagnostics: buildFieldDiagnostics(fields, matches) };
+    });
   });
 });

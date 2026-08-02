@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Resolve Ant Design and Phoenix labels from stable form-item containers.
+- Classify custom combobox ancestors and report unsupported controls without writing to search inputs.
+- Add minimized real-world fixtures and packaged Popup coverage for Ant/Phoenix fields.
+
 ## 0.1.0-beta.1 - 2026-08-02
 
 - Recalibrated converging evidence so unambiguous name, mobile and email fields are selected by default without lowering the global threshold.

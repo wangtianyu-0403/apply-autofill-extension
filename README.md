@@ -37,6 +37,8 @@ Beta 核心链路已实现并经过打包扩展 E2E：版本化资料、严格 J
 
 当前不支持 Radio Group、Shadow DOM、自定义组件、自动新增经历、跨源 iframe、资料加密和开放题答案库 UI。文件、密码、验证码、支付字段和协议复选框始终跳过。项目坚持“准确率优先于召回率”。
 
+Ant Design Cascader、Ant 自定义 Combobox 与 Phoenix Select 可以被识别并在 Popup 中显示明确的不支持原因，但在获得打开状态和选项结构 Fixture 前不会尝试填写。
+
 ## 贡献
 
 提交前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。

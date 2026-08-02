@@ -1,4 +1,4 @@
-import { chromium, expect, test, type BrowserContext } from '@playwright/test';
+import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
@@ -7,6 +7,19 @@ let context: BrowserContext;
 let extensionId: string;
 let server: Server;
 let fixtureUrl: string;
+let realWorldFixtureUrl: string;
+
+async function triggerExtensionAction(page: Page): Promise<void> {
+  await page.bringToFront();
+  const browser = context.browser();
+  if (!browser) throw new Error('Chromium browser connection is unavailable');
+  const cdp = await browser.newBrowserCDPSession();
+  const targets = await cdp.send('Target.getTargets', { filter: [{ type: 'tab', exclude: false }] }) as { targetInfos: Array<{ targetId: string; type: string; url: string }> };
+  const target = targets.targetInfos.find((candidate) => candidate.type === 'tab' && candidate.url === page.url());
+  if (!target) throw new Error('Application tab target was not found');
+  await cdp.send('Extensions.triggerAction', { id: extensionId, targetId: target.targetId });
+  await cdp.detach();
+}
 
 test.beforeAll(async () => {
   const extensionPath = path.resolve('.output/chrome-mv3');
@@ -19,14 +32,17 @@ test.beforeAll(async () => {
   worker ??= await context.waitForEvent('serviceworker');
   extensionId = new URL(worker.url()).host;
   const fixture = await readFile(path.resolve('tests/fixtures/basic-form.html'), 'utf8');
-  server = createServer((_request, response) => {
+  const realWorldParts = await Promise.all(['ant-name-input', 'phoenix-email-input', 'ant-address-cascader-closed', 'phoenix-degree-select-closed'].map((name) => readFile(path.resolve(`tests/fixtures/real-world/${name}.html`), 'utf8')));
+  const realWorldFixture = `<!doctype html><html lang="zh-CN"><body><form>${realWorldParts.join('')}<button type="submit">提交申请</button></form></body></html>`;
+  server = createServer((request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    response.end(fixture);
+    response.end(request.url?.includes('real-world-form') ? realWorldFixture : fixture);
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Fixture server failed to start');
   fixtureUrl = `http://127.0.0.1:${address.port}/basic-form.html`;
+  realWorldFixtureUrl = `http://127.0.0.1:${address.port}/real-world-form.html`;
 });
 
 test.afterAll(async () => {
@@ -70,15 +86,7 @@ test('runs the real popup scan, match, fill and undo flow without submitting or 
     }
   });
 
-  await application.bringToFront();
-  const browser = context.browser();
-  if (!browser) throw new Error('Chromium browser connection is unavailable');
-  const cdp = await browser.newBrowserCDPSession();
-  const targets = await cdp.send('Target.getTargets', { filter: [{ type: 'tab', exclude: false }] }) as { targetInfos: Array<{ targetId: string; type: string; url: string }> };
-  const applicationTarget = targets.targetInfos.find((target) => target.type === 'tab' && target.url === fixtureUrl);
-  if (!applicationTarget) throw new Error('Application tab target was not found');
-  await cdp.send('Extensions.triggerAction', { id: extensionId, targetId: applicationTarget.targetId });
-  await cdp.detach();
+  await triggerExtensionAction(application);
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await application.bringToFront();
@@ -107,6 +115,53 @@ test('runs the real popup scan, match, fill and undo flow without submitting or 
   await popup.getByRole('button', { name: '填充已选择字段' }).click();
   expect(await application.evaluate(() => window.inputCount)).toBe(9);
   expect(await application.evaluate(() => window.submitCount)).toBe(0);
+});
+
+test('handles real-world Ant and Phoenix fields through the packaged Popup', async () => {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await options.getByLabel('中文姓名').fill('内测用户');
+  await options.getByLabel('电子邮箱').fill('fixture.user@example.test');
+  await options.getByRole('button', { name: '保存资料' }).click();
+  await expect(options.getByText('资料已保存在本机')).toBeVisible();
+
+  const application = await context.newPage();
+  await application.goto(realWorldFixtureUrl);
+  await application.evaluate(() => {
+    window.submitCount = 0;
+    document.querySelector('form')!.addEventListener('submit', (event) => {
+      event.preventDefault();
+      window.submitCount++;
+    });
+  });
+  const addressBefore = await application.locator('.ant-select-selection').textContent();
+  const degreeBefore = await application.locator('.phoenix-select').textContent();
+
+  await triggerExtensionAction(application);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await application.bringToFront();
+  await popup.getByRole('button', { name: '扫描当前页面' }).click();
+
+  await expect(popup.getByText('personal.fullNameZh')).toBeVisible();
+  await expect(popup.getByText('contact.email')).toBeVisible();
+  await expect(popup.locator('.match input[type="checkbox"]:checked')).toHaveCount(2);
+  await expect(popup.getByText('现家庭住址：已识别为级联地址选择器，当前缺少该控件的选项结构适配。')).toBeVisible();
+  await expect(popup.getByText('最高学位：已识别为 Phoenix 自定义下拉框，当前版本暂不支持安全选择。')).toBeVisible();
+  expect(await application.locator('[data-apply-autofill-id]').count()).toBe(4);
+  expect(await application.locator('[data-apply-autofill-id]').evaluateAll((elements) => new Set(elements.map((element) => element.getAttribute('data-apply-autofill-id'))).size)).toBe(4);
+
+  await popup.getByRole('button', { name: '填充已选择字段' }).click();
+  await expect(application.locator('input.ant-input')).toHaveValue('内测用户');
+  await expect(application.locator('.phoenix-input__input')).toHaveValue('fixture.user@example.test');
+  await expect(application.locator('.ant-select-selection')).toHaveText(addressBefore ?? '');
+  await expect(application.locator('.phoenix-select')).toHaveText(degreeBefore ?? '');
+  await expect(application.locator('.phoenix-select__input')).toHaveValue('');
+  expect(await application.evaluate(() => window.submitCount)).toBe(0);
+
+  await popup.getByRole('button', { name: '撤销' }).click();
+  await expect(application.locator('input.ant-input')).toHaveValue('');
+  await expect(application.locator('.phoenix-input__input')).toHaveValue('');
 });
 
 test('ships the runtime content script at the same path for Chrome and Edge', async () => {

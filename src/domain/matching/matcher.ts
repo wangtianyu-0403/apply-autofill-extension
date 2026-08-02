@@ -29,6 +29,10 @@ function scoreDefinition(field: FieldDescriptor, definition: FieldDefinition): {
   if (includesAlias(placeholder, definition.aliases)) { score += 15; reasons.push('placeholder 命中别名'); }
   if (definition.sections && includesAlias(section, definition.sections)) { score += 15; sectionMatch = true; reasons.push(`区域“${field.sectionTitle}”匹配`); }
   if (definition.allowedTypes.includes(field.inputType ?? field.tagName)) { score += 10; typeMatch = true; reasons.push(`输入类型 ${field.inputType ?? field.tagName} 兼容`); }
+  const stableContainerLabel = field.labelSource === 'ant-form-item' || field.labelSource === 'phoenix-form-item';
+  const knownInputControl = field.controlKind === 'ant-input' || field.controlKind === 'phoenix-input';
+  if (exactLabel && stableContainerLabel) { score += 25; reasons.push('稳定表单项容器提供 Label'); }
+  if (exactLabel && knownInputControl && typeMatch) { score += 15; reasons.push(`已识别 ${field.controlKind} 输入控件`); }
   if (exactLabel && identityMatch && sectionMatch && typeMatch) {
     score += 5;
     reasons.push('Label、标识、区域和类型证据一致');
@@ -43,7 +47,7 @@ export function matchFields(fields: FieldDescriptor[], values: ProfileValues): F
   const results: FieldMatch[] = [];
   for (const field of fields) {
     const context = normalizeText(`${field.labelText ?? ''} ${field.ariaLabel ?? ''} ${field.name ?? ''} ${field.id ?? ''} ${field.placeholder ?? ''} ${field.nearbyText ?? ''}`);
-    if (field.disabled || field.readonly || includesAlias(context, BLOCKED_ALIASES)) continue;
+    if (field.disabled || field.readonly || field.status === 'unsupported-control' || includesAlias(context, BLOCKED_ALIASES)) continue;
     const candidates = FIELD_DEFINITIONS.map((definition) => ({ definition, ...scoreDefinition(field, definition) })).sort((a, b) => b.score - a.score);
     const best = candidates[0];
     if (!best || best.score < 48 || usedSingleValues.has(best.definition.key)) continue;

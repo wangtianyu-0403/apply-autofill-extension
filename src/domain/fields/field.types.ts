@@ -1,5 +1,20 @@
 export interface FieldOption { value: string; text: string }
 
+export type ControlKind =
+  | 'native-input'
+  | 'ant-input'
+  | 'phoenix-input'
+  | 'native-select'
+  | 'native-textarea'
+  | 'contenteditable'
+  | 'ant-combobox'
+  | 'ant-cascader'
+  | 'phoenix-select'
+  | 'custom-combobox';
+
+export type FieldScanStatus = 'candidate' | 'unsupported-control';
+export type LabelSource = 'element-labels' | 'label-for' | 'ancestor-label' | 'aria-label' | 'aria-labelledby' | 'ant-form-item' | 'phoenix-form-item' | 'ancestor-sibling' | 'table-row' | 'placeholder';
+
 export interface FieldDescriptor {
   fieldId: string;
   tagName: string;
@@ -15,6 +30,10 @@ export interface FieldDescriptor {
   required: boolean;
   disabled: boolean;
   readonly: boolean;
+  controlKind?: ControlKind;
+  status?: FieldScanStatus;
+  labelSource?: LabelSource;
+  unsupportedReason?: string;
 }
 
 export type RiskLevel = 'normal' | 'sensitive' | 'blocked';
@@ -26,6 +45,17 @@ export interface FieldMatch {
   confidence: number;
   reasons: string[];
   riskLevel: RiskLevel;
+}
+
+export interface FieldDiagnostic {
+  elementId: string;
+  labelText?: string;
+  controlKind?: ControlKind;
+  status: 'matched' | 'unmatched' | 'unsupported-control';
+  profileField?: string;
+  confidence?: number;
+  reasons?: string[];
+  message?: string;
 }
 
 export interface FieldDefinition {
