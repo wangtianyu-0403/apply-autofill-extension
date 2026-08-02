@@ -47,7 +47,7 @@ export function matchFields(fields: FieldDescriptor[], values: ProfileValues): F
   const results: FieldMatch[] = [];
   for (const field of fields) {
     const context = normalizeText(`${field.labelText ?? ''} ${field.ariaLabel ?? ''} ${field.name ?? ''} ${field.id ?? ''} ${field.placeholder ?? ''} ${field.nearbyText ?? ''}`);
-    if (field.disabled || field.readonly || field.status === 'unsupported-control' || includesAlias(context, BLOCKED_ALIASES)) continue;
+    if (field.disabled || field.readonly || field.status === 'unsupported-control' || field.groupId || includesAlias(context, BLOCKED_ALIASES)) continue;
     const candidates = FIELD_DEFINITIONS.map((definition) => ({ definition, ...scoreDefinition(field, definition) })).sort((a, b) => b.score - a.score);
     const best = candidates[0];
     if (!best || best.score < 48 || usedSingleValues.has(best.definition.key)) continue;

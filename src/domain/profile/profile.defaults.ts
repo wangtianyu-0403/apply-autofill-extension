@@ -2,7 +2,7 @@ import type { UserProfile } from './profile.schema';
 
 export function createDefaultProfile(): UserProfile {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     profileId: crypto.randomUUID(),
     updatedAt: new Date().toISOString(),
     personal: {},

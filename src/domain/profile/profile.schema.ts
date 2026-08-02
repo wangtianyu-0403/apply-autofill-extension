@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { flexibleDateSchema } from './flexible-date';
 
 const optionalText = z.string().trim().max(10_000).optional();
 const shortText = z.string().trim().max(500);
@@ -27,17 +28,37 @@ export const educationSchema = z
   })
   .strict();
 
-const experienceSchema = z
+export const workExperienceSchema = z
   .object({
     id: z.string().min(1).max(100),
-    organization: shortText,
-    title: optionalText,
-    startDate: optionalText,
-    endDate: optionalText,
-    city: optionalText,
-    description: optionalText,
+    experienceType: z.enum(['internship', 'full-time', 'part-time', 'other']),
+    companyName: shortText,
+    department: optionalText,
+    positionTitle: optionalText,
+    startDate: flexibleDateSchema.optional(),
+    endDate: flexibleDateSchema.optional(),
+    isCurrent: z.boolean(),
+    workNature: optionalText,
+    companyNature: optionalText,
+    companySize: optionalText,
+    industry: optionalText,
+    annualSalary: optionalText,
+    responsibilities: optionalText,
+    achievements: optionalText,
+    responsibilitiesAndAchievements: optionalText,
+    leavingReason: optionalText,
   })
   .strict();
+
+export const projectExperienceSchema = z.object({
+  id: z.string().min(1).max(100),
+  projectName: shortText,
+  startDate: flexibleDateSchema.optional(),
+  endDate: flexibleDateSchema.optional(),
+  isCurrent: z.boolean(),
+  projectDescription: optionalText,
+  responsibilities: optionalText,
+}).strict();
 
 const namedRecordSchema = z
   .object({ id: z.string().min(1).max(100), name: shortText, description: optionalText })
@@ -45,7 +66,7 @@ const namedRecordSchema = z
 
 export const userProfileSchema = z
   .object({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     profileId: z.string().min(1).max(100),
     updatedAt: z.string().datetime(),
     personal: z
@@ -81,9 +102,9 @@ export const userProfileSchema = z
       .object({ desiredRole: optionalText, desiredCity: optionalText, salaryExpectation: optionalText })
       .strict(),
     educations: z.array(educationSchema).max(50),
-    experiences: z.array(experienceSchema).max(100),
-    projects: z.array(namedRecordSchema).max(100),
-    campusExperiences: z.array(experienceSchema).max(100),
+    experiences: z.array(workExperienceSchema).max(100),
+    projects: z.array(projectExperienceSchema).max(100),
+    campusExperiences: z.array(namedRecordSchema).max(100),
     awards: z.array(namedRecordSchema).max(100),
     certificates: z.array(namedRecordSchema).max(100),
     languages: z.array(namedRecordSchema).max(100),
@@ -104,3 +125,5 @@ export const userProfileSchema = z
   .strict();
 
 export type UserProfile = z.infer<typeof userProfileSchema>;
+export type WorkExperience = z.infer<typeof workExperienceSchema>;
+export type ProjectExperience = z.infer<typeof projectExperienceSchema>;
