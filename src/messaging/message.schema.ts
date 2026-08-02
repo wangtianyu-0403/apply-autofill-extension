@@ -7,6 +7,10 @@ const fieldDescriptor = z.object({
   ariaLabel: z.string().max(2_000).optional(), placeholder: z.string().max(2_000).optional(), nearbyText: z.string().max(2_000).optional(),
   sectionTitle: z.string().max(2_000).optional(), options: z.array(z.object({ value: z.string().max(2_000), text: z.string().max(2_000) })).max(500).optional(),
   required: z.boolean(), disabled: z.boolean(), readonly: z.boolean(),
+  controlKind: z.enum(['native-input', 'ant-input', 'phoenix-input', 'native-select', 'native-textarea', 'contenteditable', 'ant-combobox', 'ant-cascader', 'phoenix-select', 'custom-combobox']).optional(),
+  status: z.enum(['candidate', 'unsupported-control']).optional(),
+  labelSource: z.enum(['element-labels', 'label-for', 'ancestor-label', 'aria-label', 'aria-labelledby', 'ant-form-item', 'phoenix-form-item', 'ancestor-sibling', 'table-row', 'placeholder']).optional(),
+  unsupportedReason: z.string().max(2_000).optional(),
 }).strict();
 const fieldMatch = z.object({
   elementId: z.string().max(200), profileField: z.string().max(200),

@@ -7,6 +7,11 @@ export interface FillSummary { succeeded: number; failed: number; skipped: numbe
 let lastFill: PreviousFieldState[] = [];
 const event = (type: string) => new Event(type, { bubbles: true, composed: true });
 
+function findElement(elementId: string): HTMLElement | undefined {
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-apply-autofill-id]'))
+    .find((element) => element.dataset.applyAutofillId === elementId);
+}
+
 function nativeSet(element: HTMLInputElement | HTMLTextAreaElement, value: string): void {
   const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
   // Calling the native setter is required for React/Vue controlled fields.
@@ -44,7 +49,7 @@ export function fillMatches(matches: FieldMatch[]): FillSummary {
   const summary = { succeeded: 0, failed: 0, skipped: 0 };
   for (const match of matches) {
     if (match.riskLevel !== 'normal') { summary.skipped++; continue; }
-    const element = document.querySelector<HTMLElement>(`[data-apply-autofill-id="${CSS.escape(match.elementId)}"]`);
+    const element = findElement(match.elementId);
     if (!element) { summary.failed++; continue; }
     lastFill.push(saveState(element, match.elementId));
     const success = fillOne(element, match.value);
@@ -58,7 +63,7 @@ export function fillMatches(matches: FieldMatch[]): FillSummary {
 export function undoLastFill(): number {
   let restored = 0;
   for (const state of lastFill) {
-    const element = document.querySelector<HTMLElement>(`[data-apply-autofill-id="${CSS.escape(state.elementId)}"]`);
+    const element = findElement(state.elementId);
     if (!element) continue;
     if (element instanceof HTMLInputElement && state.checked !== undefined) element.checked = state.checked;
     if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) nativeSet(element, state.value);

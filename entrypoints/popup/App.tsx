@@ -1,6 +1,6 @@
 import { RefreshCw, RotateCcw, ScanSearch, Settings2, WandSparkles } from 'lucide-react';
 import { useState } from 'react';
-import type { FieldDescriptor, FieldMatch } from '../../src/domain/fields/field.types';
+import type { FieldDescriptor, FieldDiagnostic, FieldMatch } from '../../src/domain/fields/field.types';
 
 type Status = 'idle' | 'scanning' | 'preview' | 'done' | 'error';
 const requestId = () => crypto.randomUUID();
@@ -28,6 +28,7 @@ export function App() {
   const [matches, setMatches] = useState<FieldMatch[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [fieldCount, setFieldCount] = useState(0);
+  const [diagnostics, setDiagnostics] = useState<FieldDiagnostic[]>([]);
   const [message, setMessage] = useState('');
 
   async function scan() {
@@ -37,8 +38,9 @@ export function App() {
       const scanId = requestId();
       const scanResult = await sendToTab<{ fields: FieldDescriptor[] }>(tab.id, { type: 'SCAN_PAGE', requestId: scanId });
       const response: unknown = await browser.runtime.sendMessage({ type: 'MATCH_FIELDS', requestId: requestId(), fields: scanResult.fields });
-      const matchResult = response as { matches: FieldMatch[] };
+      const matchResult = response as { matches: FieldMatch[]; diagnostics: FieldDiagnostic[] };
       setFieldCount(scanResult.fields.length); setMatches(matchResult.matches);
+      setDiagnostics(matchResult.diagnostics);
       setSelected(new Set(matchResult.matches.filter((item) => item.riskLevel === 'normal' && item.confidence >= 0.88).map((item) => item.elementId)));
       setStatus('preview');
     } catch (error) { setMessage(error instanceof Error ? error.message : '扫描失败'); setStatus('error'); }
@@ -59,6 +61,7 @@ export function App() {
 
   const high = matches.filter((item) => item.confidence >= 0.88 && item.riskLevel === 'normal').length;
   const review = matches.filter((item) => item.confidence < 0.88 || item.riskLevel !== 'normal').length;
+  const unsupported = diagnostics.filter((item) => item.status === 'unsupported-control');
   return <main>
     <header><div><strong>网申填表助手</strong><small>数据仅保存在本机</small></div><button className="icon" title="资料设置" onClick={() => void browser.runtime.openOptionsPage()}><Settings2 /></button></header>
     {status === 'idle' && <section className="empty"><ScanSearch /><p>主动扫描当前网申页面</p><button className="primary" onClick={() => void scan()}><ScanSearch />扫描当前页面</button></section>}
@@ -69,6 +72,7 @@ export function App() {
         <input type="checkbox" disabled={match.riskLevel !== 'normal'} checked={selected.has(match.elementId)} onChange={(event) => setSelected((before) => { const next = new Set(before); if (event.target.checked) next.add(match.elementId); else next.delete(match.elementId); return next; })} />
         <span><strong>{match.profileField}</strong><small>{match.riskLevel === 'sensitive' ? '敏感字段，默认不填写' : `${Math.round(match.confidence * 100)}% · ${match.reasons[0] ?? '规则匹配'}`}</small></span>
       </label>)}</div>
+      {unsupported.length > 0 && <section className="unsupported-list"><h2>暂不支持</h2>{unsupported.map((item) => <p className="unsupported" key={item.elementId}>{`${item.labelText ?? '未命名控件'}：${item.message ?? '当前版本暂不支持该控件。'}`}</p>)}</section>}
       <div className="actions"><button className="primary" disabled={!selected.size} onClick={() => void fill()}><WandSparkles />填充已选择字段</button><button title="重新扫描" onClick={() => void scan()}><RefreshCw /></button><button onClick={() => void undo()}><RotateCcw />撤销</button></div>
     </>}
     {message && <p className={status === 'error' ? 'error' : 'notice'}>{message}</p>}
