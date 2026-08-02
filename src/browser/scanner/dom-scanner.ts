@@ -2,7 +2,6 @@ import type { FieldDescriptor } from '../../domain/fields/field.types';
 import { normalizeText } from '../../domain/fields/field-normalizer';
 import type { ControlKind } from '../../domain/fields/field.types';
 import { resolveFieldContext } from './field-context-resolver';
-import { detectRecordGroups } from '../adapters/experience-groups';
 
 const SELECTOR = 'input, select, textarea, [contenteditable="true"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="true"], .ant-select-selection, .phoenix-select';
 const SKIPPED_TYPES = new Set(['password', 'file', 'hidden', 'submit', 'reset', 'button', 'image', 'radio']);
@@ -94,6 +93,5 @@ export function scanDocument(documentRoot: Document = document): FieldDescriptor
     element.dataset.applyAutofillId = fieldId;
     fields.push(createDescriptor(element, fieldId));
   }
-  const annotations = new Map(detectRecordGroups(fields, documentRoot).flatMap((group) => group.fields.map((field) => [field.fieldId, field])));
-  return fields.map((field) => annotations.get(field.fieldId) ?? field);
+  return fields;
 }

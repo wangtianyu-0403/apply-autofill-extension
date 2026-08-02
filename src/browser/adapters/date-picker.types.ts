@@ -1,22 +1,19 @@
 import type { FieldDescriptor } from '../../domain/fields/field.types';
 import type { DatePrecision, FlexibleDate } from '../../domain/profile/flexible-date';
-
-export interface ElementLocator {
-  element: Element;
-  groupElement?: Element;
-  endDateElement?: Element;
-}
+import type { DateFillTrace } from '../../domain/records/fill-trace';
+import type { ElementLocator } from '../locator/runtime-locator';
 
 export interface FillResult {
-  status: 'success' | 'fill-failed' | 'unsupported-control' | 'needs-date-day';
+  status: 'success' | 'fill-failed' | 'unsupported-control' | 'needs-date-day' | 'group-not-found' | 'control-not-found' | 'panel-not-opened' | 'panel-not-associated' | 'navigation-failed' | 'option-not-found' | 'verification-failed';
   message?: string;
+  trace?: DateFillTrace;
 }
 
 export interface DatePickerAdapter {
   id: string;
   requiredPrecision: DatePrecision;
   canHandle(element: Element, descriptor: FieldDescriptor): boolean;
-  fillDate(locator: ElementLocator, value: FlexibleDate): Promise<FillResult>;
+  fillDate(locator: ElementLocator, value: FlexibleDate, trace: DateFillTrace): Promise<FillResult>;
   readDate(locator: ElementLocator): Promise<FlexibleDate | null>;
   verifyDate(locator: ElementLocator, expected: FlexibleDate): Promise<boolean>;
 }

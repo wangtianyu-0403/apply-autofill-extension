@@ -8,17 +8,16 @@ const fixture = (path: string) => readFileSync(resolve(`tests/fixtures/real-worl
 
 describe('sampled experience grouping profiles', () => {
   it('creates two independent Ant work group ids without relying on field ids', () => {
-    document.body.innerHTML = fixture('enterprise-1/work-group.html').replaceAll('_0', '_1') + fixture('enterprise-1/work-group.html').replaceAll('_0', '_2');
+    document.body.innerHTML = fixture('enterprise-1/work-group.html');
     const groups = detectRecordGroups(scanDocument());
     expect(groups.map((group) => [group.recordKind, group.groupId, group.datePrecision])).toEqual([
+      ['work', 'ant-work-0', 'day'],
       ['work', 'ant-work-1', 'day'],
-      ['work', 'ant-work-2', 'day'],
     ]);
   });
 
   it('creates one group for each nearest Phoenix project form', () => {
-    const item = fixture('enterprise-2/project-group.html');
-    document.body.innerHTML = item.replace('data-record="project"', 'data-record="project-a"') + item.replace('data-record="project"', 'data-record="project-b"');
+    document.body.innerHTML = fixture('enterprise-2/project-group.html');
     const groups = detectRecordGroups(scanDocument());
     expect(groups).toHaveLength(2);
     expect(new Set(groups.map((group) => group.groupId)).size).toBe(2);
